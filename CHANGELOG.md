@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.8.2] — 2026-11-29
+
+Same plugin code, rebuilt.
+
+- **Checklist:** the 0.8.1 rotation check on the tablet is recorded ([#12](https://github.com/davidteles/ks-glass-info/pull/12)).
+- **Build:** the release build uses actions/setup-java v6 ([#13](https://github.com/davidteles/ks-glass-info/pull/13)).
+- **New `CHANGELOG.md`** with every release so far ([#14](https://github.com/davidteles/ks-glass-info/pull/14)).
+
 ## [0.8.1] — 2026-11-19
 
 The weather card fits after rotating to portrait.
@@ -54,6 +62,7 @@ Serious alerts in red.
 - Night: the Glass Info screensaver mode, one glass panel on black, with the stock widgets hidden over it.
 - Live data from Home Assistant (one template subscription; calendars every 10 minutes).
 
+[0.8.2]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.2
 [0.8.1]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.1
 [0.8.0]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.0
 [0.7.0]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.7.0
