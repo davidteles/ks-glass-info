@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "glass-info",
   "name": "Glass Info",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -55,19 +55,6 @@
       "description": "While Glass Info is on screen, the corner widgets and At a Glance row are drawn in black so only the panel shows. Other screensavers keep them."
     },
     {
-      "key": "language",
-      "type": "select",
-      "title": "Language",
-      "default": "Automatic",
-      "options": [
-        "Automatic",
-        "English",
-        "Português"
-      ],
-      "group": "Look",
-      "description": "The words Glass Info draws itself: weather, 'inside', Today / All day, the date and chip states. Automatic follows the language entity, else the tablet."
-    },
-    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather",
@@ -97,7 +84,7 @@
       "title": "Language entity",
       "default": "",
       "group": "Home Assistant",
-      "description": "Optional. With Language on Automatic, the screensaver words follow this entity: a state starting with 'pt' or 'Portugu' (e.g. an input_select with Português / English) shows Portuguese, anything else English. Empty follows the tablet's language."
+      "description": "Optional. The words Glass Info draws itself (weather, 'inside', Today / All day, the date, chip states) follow this entity: a state starting with 'pt' or 'Portugu' (e.g. an input_select with Português / English) shows Portuguese, anything else English. Empty follows the tablet's language."
     },
     {
       "key": "days",
