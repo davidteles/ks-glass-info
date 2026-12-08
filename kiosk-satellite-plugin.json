@@ -55,6 +55,19 @@
       "description": "While Glass Info is on screen, the corner widgets and At a Glance row are drawn in black so only the panel shows. Other screensavers keep them."
     },
     {
+      "key": "language",
+      "type": "select",
+      "title": "Language",
+      "default": "Automatic",
+      "options": [
+        "Automatic",
+        "English",
+        "Português"
+      ],
+      "group": "Look",
+      "description": "The words Glass Info draws itself: weather, 'inside', Today / All day, the date and chip states. Automatic follows the language entity, else the tablet."
+    },
+    {
       "key": "weatherEntity",
       "type": "entity",
       "title": "Weather",
@@ -77,6 +90,14 @@
       "default": "",
       "group": "Home Assistant",
       "description": "Optional. A sensor whose state lists alerts separated by ' · '. Each one becomes a chip; start one with '!' to show it in the serious (red) colour. Empty shows none."
+    },
+    {
+      "key": "languageEntity",
+      "type": "entity",
+      "title": "Language entity",
+      "default": "",
+      "group": "Home Assistant",
+      "description": "Optional. With Language on Automatic, the screensaver words follow this entity: a state starting with 'pt' or 'Portugu' (e.g. an input_select with Português / English) shows Portuguese, anything else English. Empty follows the tablet's language."
     },
     {
       "key": "days",
@@ -498,7 +519,7 @@
         "subtitle": "entity",
         "icon": "icon"
       },
-      "description": "Up to 8 entities shown after the alerts. Numbers are rounded with their unit; other states are translated (e.g. Disarmed).",
+      "description": "Up to 8 entities shown after the alerts. Numbers are rounded with their unit; other states are translated (e.g. Disarmed, or Desarmado in Portuguese).",
       "fields": [
         {
           "key": "entity",
@@ -510,7 +531,8 @@
           "key": "name",
           "type": "string",
           "title": "Name",
-          "default": ""
+          "default": "",
+          "description": "Write 'English|Português' (e.g. Alarm|Alarme) to follow the Language setting."
         },
         {
           "key": "icon",

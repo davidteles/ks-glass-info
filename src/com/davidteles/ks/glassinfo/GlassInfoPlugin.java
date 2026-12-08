@@ -260,13 +260,14 @@ public final class GlassInfoPlugin implements KioskPlugin {
 
     /** One template returns every live value as JSON, so one subscription covers them all. */
     private String template() {
-        String w = entity("weatherEntity"), in = entity("insideEntity"), info = entity("infoEntity");
+        String w = entity("weatherEntity"), in = entity("insideEntity"), info = entity("infoEntity"), lang = entity("languageEntity");
         StringBuilder t = new StringBuilder("{{ {");
         t.append("'temp': ").append(w.isEmpty() ? "none" : "state_attr('" + w + "','temperature')").append(", ");
         t.append("'unit': ").append(w.isEmpty() ? "''" : "state_attr('" + w + "','temperature_unit')").append(", ");
         t.append("'cond': ").append(w.isEmpty() ? "''" : "states('" + w + "')").append(", ");
         t.append("'inside': ").append(in.isEmpty() ? "''" : "states('" + in + "')").append(", ");
         t.append("'info': ").append(info.isEmpty() ? "''" : "states('" + info + "')").append(", ");
+        t.append("'lang': ").append(lang.isEmpty() ? "''" : "states('" + lang + "')").append(", ");
         t.append("'g': [");
         boolean first = true;
         int n = 0;
@@ -275,14 +276,14 @@ public final class GlassInfoPlugin implements KioskPlugin {
             String e = ev instanceof String && ((String) ev).matches(ENTITY) ? (String) ev : "";
             if (e.isEmpty() || ++n > 8) continue;
             Object raw = row.get("name");
-            String name = raw instanceof String ? ((String) raw).replaceAll("[^\\p{L}\\p{N} ._-]", "") : "";
+            String name = raw instanceof String ? ((String) raw).replaceAll("[^\\p{L}\\p{N} ._|-]", "") : "";
             Object ic = row.get("icon");
             String icon = ic instanceof String && ((String) ic).matches("mdi:[a-z0-9-]+") ? (String) ic : "";
             if (!first) t.append(", ");
             first = false;
             t.append("['").append(name).append("', ((states('").append(e).append("') | float(0) | round(0) | int) ~ (' ' ~ state_attr('")
              .append(e).append("','unit_of_measurement') if state_attr('").append(e).append("','unit_of_measurement') else '')) if states('")
-             .append(e).append("') | is_number else state_translated('").append(e).append("'), '").append(icon).append("']");
+             .append(e).append("') | is_number else state_translated('").append(e).append("'), '").append(icon).append("', states('").append(e).append("')]");
         }
         t.append("]");
         t.append("} | to_json }}");

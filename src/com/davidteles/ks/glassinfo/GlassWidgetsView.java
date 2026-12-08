@@ -140,14 +140,15 @@ final class GlassWidgetsView extends View {
         final float m = getResources().getDisplayMetrics().density * s.num("edgeMargin", 28, 0, 120), pad = dp(20);
         final float w = getWidth(), h = getHeight();
         final JSONObject live = s.live == null ? new JSONObject() : s.live;
+        final Lang L = lang(s);
         Date now = new Date();
 
         // ---- measure ----
         final boolean secs = Boolean.TRUE.equals(s.opt.get("showSeconds"));
-        final String time = new SimpleDateFormat(s.h24 ? (secs ? "HH:mm:ss" : "HH:mm") : (secs ? "h:mm:ss" : "h:mm"), Locale.getDefault()).format(now);
+        final String time = new SimpleDateFormat(s.h24 ? (secs ? "HH:mm:ss" : "HH:mm") : (secs ? "h:mm:ss" : "h:mm"), L.locale()).format(now);
         String d0;
-        try { d0 = s.on("showDate") ? new SimpleDateFormat(s.str("dateFormat", "EEEE, d MMMM"), Locale.getDefault()).format(now) : ""; }
-        catch (IllegalArgumentException badPattern) { d0 = new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now); }
+        try { d0 = s.on("showDate") ? new SimpleDateFormat(s.str("dateFormat", "EEEE, d MMMM"), L.locale()).format(now) : ""; }
+        catch (IllegalArgumentException badPattern) { d0 = new SimpleDateFormat("EEEE, d MMMM", L.locale()).format(now); }
         final String date = d0.isEmpty() ? d0 : Character.toUpperCase(d0.charAt(0)) + d0.substring(1);
         Box clock = null;
         if (s.on("showClock")) {
@@ -167,9 +168,9 @@ final class GlassWidgetsView extends View {
         if (s.on("showWeather") && temp instanceof Number) {
             final float kk = base * s.num("weatherScale", 100, 50, 250) / 100f; k = kk;
             final String t = Math.round(((Number) temp).doubleValue()) + live.optString("unit", "°");
-            final String cond = s.on("showCondition") ? condition(live.optString("cond")) : "";
+            final String cond = s.on("showCondition") ? L.condition(live.optString("cond")) : "";
             String inside = live.optString("inside");
-            final String in = !s.on("showInside") || inside.isEmpty() || inside.contains("unknown") || inside.contains("unavailable") ? "" : inside + " inside";
+            final String in = !s.on("showInside") || inside.isEmpty() || inside.contains("unknown") || inside.contains("unavailable") ? "" : L.inside(inside);
             final boolean showIcon = s.on("showWeatherIcon");
             font(42, 300, INK); float t1 = text.measureText(t);
             font(15, 400, MUTED); float t2 = Math.max(text.measureText(cond), text.measureText(in));
@@ -205,7 +206,7 @@ final class GlassWidgetsView extends View {
                     rect.set(l + pad, y + dp(2), l + pad + dp(4), y + row - dp(12));
                     canvas.drawRoundRect(rect, dp(2), dp(2), fill);
                     float tx = l + pad + dp(14), avail = w - pad * 2 - dp(14);
-                    font(13, 400, MUTED); canvas.drawText(when(e.optString("s"), s.h24), tx, y + dp(13), text);
+                    font(13, 400, MUTED); canvas.drawText(when(e.optString("s"), s.h24, L), tx, y + dp(13), text);
                     font(17, 400, INK);
                     canvas.drawText(TextUtils.ellipsize(e.optString("m"), text, avail, TextUtils.TruncateAt.END).toString(), tx, y + dp(34), text);
                 }
@@ -254,7 +255,7 @@ final class GlassWidgetsView extends View {
         JSONArray g = live.optJSONArray("g");
         if (g != null) for (int i = 0; i < g.length(); i++) {
             JSONArray item = g.optJSONArray(i);
-            if (item != null && item.length() >= 2) chips.add(new String[] {item.optString(0), item.optString(1), item.optString(2, "")});
+            if (item != null && item.length() >= 2) chips.add(new String[] {L.name(item.optString(0)), L.state(item.optString(3, ""), item.optString(1)), item.optString(2, "")});
         }
         k = base * s.num("chipsScale", 100, 50, 250) / 100f;
         alertTint = color(s, "alertColor", Color.rgb(70, 48, 12));
@@ -403,6 +404,7 @@ final class GlassWidgetsView extends View {
      */
     private void drawStrip(Canvas c, Snapshot s, float sideFrac, float top) {
         JSONObject live = s.live == null ? new JSONObject() : s.live;
+        Lang L = lang(s);
         alertTint = color(s, "alertColor", Color.rgb(70, 48, 12));
         criticalTint = color(s, "criticalColor", Color.rgb(120, 24, 24));
         float w = getWidth(), h = getHeight(), pad = dp(22), gap = dp(10);
@@ -413,8 +415,8 @@ final class GlassWidgetsView extends View {
 
         // Left: clock + date, then the alerts.
         Date now = new Date();
-        String time = new SimpleDateFormat(s.h24 ? "HH:mm" : "h:mm", Locale.getDefault()).format(now);
-        String date = new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now);
+        String time = new SimpleDateFormat(s.h24 ? "HH:mm" : "h:mm", L.locale()).format(now);
+        String date = new SimpleDateFormat("EEEE, d MMMM", L.locale()).format(now);
         if (!date.isEmpty()) date = Character.toUpperCase(date.charAt(0)) + date.substring(1);
         float size = Math.min(84, colW / dp(1) * 0.30f);
         font(size, 300, INK); float tw = text.measureText(time); float th = dp(size);
@@ -448,8 +450,8 @@ final class GlassWidgetsView extends View {
         String inside = live.optString("inside");
         if (temp instanceof Number) {
             String tt = Math.round(((Number) temp).doubleValue()) + live.optString("unit", "°");
-            String cond = condition(live.optString("cond"));
-            String in = inside.isEmpty() || inside.contains("unknown") || inside.contains("unavailable") ? "" : inside + " inside";
+            String cond = L.condition(live.optString("cond"));
+            String in = inside.isEmpty() || inside.contains("unknown") || inside.contains("unavailable") ? "" : L.inside(inside);
             // In a narrow column (portrait, after rotating) the icon and the 54 sp temperature don't fit:
             // StripSizes drops the icon and shrinks the text so "15°C" stays inside the card.
             font(54, 300, INK);
@@ -468,11 +470,11 @@ final class GlassWidgetsView extends View {
         if (g != null) for (int i = 0; i < g.length(); i++) {
             JSONArray item = g.optJSONArray(i);
             if (item == null || item.length() < 2) continue;
-            String value = item.optString(1);
+            String value = L.state(item.optString(3, ""), item.optString(1));
             if (!inside.isEmpty() && inside.equals(value)) continue;          // already in the weather card
             if (value.isEmpty() || value.equals("unknown") || value.equals("unavailable")) continue;
             if (ry + pillH > bottomLimit) break;
-            pill(rightL, ry, colW, pillH, item.optString(2, ""), item.optString(0), value, false, true);
+            pill(rightL, ry, colW, pillH, item.optString(2, ""), L.name(item.optString(0)), value, false, true);
             ry += pillH + gap;
         }
         JSONArray ev = s.events;
@@ -491,7 +493,7 @@ final class GlassWidgetsView extends View {
                     rect.set(rightL + pad, ey + dp(2), rightL + pad + dp(4), ey + row - dp(12));
                     c.drawRoundRect(rect, dp(2), dp(2), fill);
                     float tx = rightL + pad + dp(14), avail = colW - pad * 2 - dp(14);
-                    font(13, 400, MUTED); c.drawText(when(e.optString("s"), s.h24), tx, ey + dp(13), text);
+                    font(13, 400, MUTED); c.drawText(when(e.optString("s"), s.h24, L), tx, ey + dp(13), text);
                     font(16, 400, INK);
                     c.drawText(TextUtils.ellipsize(e.optString("m"), text, avail, TextUtils.TruncateAt.END).toString(), tx, ey + dp(33), text);
                 }
@@ -527,18 +529,17 @@ final class GlassWidgetsView extends View {
         }
     }
 
-    static String condition(String cond) {
-        switch (cond) {
-            case "partlycloudy": return "Partly cloudy";
-            case "clear-night": return "Clear";
-            case "lightning-rainy": return "Thunderstorm";
-            case "snowy-rainy": return "Sleet";
-            case "windy-variant": return "Windy";
-            default: return cond.isEmpty() ? "" : Character.toUpperCase(cond.charAt(0)) + cond.substring(1).replace('-', ' ');
-        }
+    /** Language for this frame: the Language setting, else the language entity, else the device. */
+    static Lang lang(Snapshot s) {
+        JSONObject live = s.live == null ? new JSONObject() : s.live;
+        return Lang.pick(s.str("language", "Automatic"), live.optString("lang"), Locale.getDefault().getLanguage());
     }
 
-    static String when(String start, boolean h24) {
+    static String condition(String cond) { return Lang.EN.condition(cond); }
+
+    static String when(String start, boolean h24) { return when(start, h24, Lang.EN); }
+
+    static String when(String start, boolean h24, Lang lang) {
         try {
             boolean allDay = start.length() == 10;
             Date d = allDay ? new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(start)
@@ -547,8 +548,8 @@ final class GlassWidgetsView extends View {
             Calendar day = Calendar.getInstance();
             day.setTime(d);
             int diff = (int) Math.round((strip(day) - strip(today)) / 86400000.0);
-            String dayText = diff <= 0 ? "Today" : diff == 1 ? "Tomorrow" : new SimpleDateFormat("EEE d", Locale.getDefault()).format(d);
-            String timeText = allDay ? "All day" : new SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", Locale.getDefault()).format(d);
+            String dayText = diff <= 0 ? lang.today() : diff == 1 ? lang.tomorrow() : new SimpleDateFormat("EEE d", lang.locale()).format(d);
+            String timeText = allDay ? lang.allDay() : new SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", lang.locale()).format(d);
             return dayText + " · " + timeText;
         } catch (Exception error) {
             return start;
