@@ -2,6 +2,17 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.9.0] — 2026-12-08
+
+The screensaver speaks Portuguese ([#18](https://github.com/davidteles/ks-glass-info/pull/18)).
+
+- **New Language setting** (Look): Automatic, English or Português. Automatic follows an optional **language entity** (for example an `input_select` with English/Português), then the tablet's language.
+- **Translated words:** weather conditions, "inside", Today/Tomorrow/All day, the date, and chip states such as the alarm (Desarmado, Armado (ausente)…).
+- **Chip names in both languages:** write `Alarm|Alarme` and the chip shows the name for the current language.
+- **Tests:** new `LangTest` runs in `tools/test.py`; CI build green on #18. Checked on the tablet after installing this release.
+
+_Upgrading:_ nothing changes until you pick a language or a language entity; English setups look the same.
+
 ## [0.8.2] — 2026-11-29
 
 Same plugin code, rebuilt.
