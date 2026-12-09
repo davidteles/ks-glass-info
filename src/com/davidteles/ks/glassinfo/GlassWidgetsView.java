@@ -529,10 +529,10 @@ final class GlassWidgetsView extends View {
         }
     }
 
-    /** Language for this frame: the Language setting, else the language entity, else the device. */
+    /** Language for this frame: the language entity, else the device. */
     static Lang lang(Snapshot s) {
         JSONObject live = s.live == null ? new JSONObject() : s.live;
-        return Lang.pick(s.str("language", "Automatic"), live.optString("lang"), Locale.getDefault().getLanguage());
+        return Lang.pick("Automatic", live.optString("lang"), Locale.getDefault().getLanguage());
     }
 
     static String condition(String cond) { return Lang.EN.condition(cond); }

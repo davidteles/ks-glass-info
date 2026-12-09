@@ -30,5 +30,11 @@ subprocess.run([sys.executable, str(root / 'tools/test_android_sdk.py')], check=
 
 subprocess.run([sys.executable, str(root / 'tools/test_plugin_manifest.py')], check=True)
 
+# Kiosk Satellite refuses a plugin with more than 50 settings ("Too many settings"; a list counts as one).
+import json
+_count = len(json.loads((root / 'kiosk-satellite-plugin.json').read_text(encoding='utf-8'))['settings'])
+assert _count <= 50, f'{_count} settings: Kiosk Satellite allows at most 50'
+print(f'Settings: {_count} of 50')
+
 subprocess.run([sys.executable, str(root / "tools/test_plugin_assets.py")], check=True)
 

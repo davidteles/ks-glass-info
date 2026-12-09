@@ -2,6 +2,15 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.9.1] — 2026-12-08
+
+0.9.0 would not install: Kiosk Satellite allows at most 50 settings and it had 51.
+
+- **The Language select is gone;** the language entity alone sets the language (Portuguese when its state starts with `pt` or `Portugu`, else English), and with no entity the tablet's language is used.
+- **Tests:** `tools/test.py` now fails when the manifest has more than 50 settings.
+
+_Upgrading:_ from 0.8.2, same as 0.9.0 without the Language select.
+
 ## [0.9.0] — 2026-12-08
 
 The screensaver speaks Portuguese ([#18](https://github.com/davidteles/ks-glass-info/pull/18)).
