@@ -37,6 +37,9 @@ final class Lang {
     String tomorrow() { return pt ? "Amanhã" : "Tomorrow"; }
     String allDay() { return pt ? "Todo o dia" : "All day"; }
     String inside(String value) { return pt ? value + " dentro" : value + " inside"; }
+    String nothingPlanned() { return pt ? "Nada planeado" : "Nothing planned"; }
+    /** BCP 47 tag for the night panel's JavaScript dates. */
+    String tag() { return pt ? "pt-PT" : locale().toLanguageTag(); }
 
     /** "Alarm|Alarme" = English|Portuguese; a name without "|" is used in both. */
     String name(String name) {
