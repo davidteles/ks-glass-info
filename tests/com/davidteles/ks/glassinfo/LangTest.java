@@ -22,12 +22,12 @@ public final class LangTest {
         check(Lang.EN.condition("clear-night").equals("Clear"), "Clear in EN");
         check(Lang.EN.condition("rainy").equals("Rainy"), "EN default capitalizes");
         check(Lang.PT.condition("something-new").equals("Something new"), "unknown condition still readable");
-        check(Lang.PT.inside("20–23°").equals("20–23° dentro"), "inside in PT");
+        check(Lang.PT.inside("20–23°").equals("20–23° no interior"), "inside in PT");
         check(Lang.EN.inside("21°").equals("21° inside"), "inside in EN");
         check(Lang.PT.today().equals("Hoje") && Lang.PT.allDay().equals("Todo o dia"), "agenda words in PT");
         check(Lang.PT.nothingPlanned().equals("Nada planeado") && Lang.EN.nothingPlanned().equals("Nothing planned"), "empty agenda words");
         check(Lang.PT.tag().equals("pt-PT"), "night panel date language in PT");
-        check(Lang.PT.inside("").trim().equals("dentro") && Lang.EN.inside("").trim().equals("inside"), "night panel inside word");
+        check(Lang.PT.inside("").trim().equals("no interior") && Lang.EN.inside("").trim().equals("inside"), "night panel inside word");
         check(Lang.PT.state("disarmed", "Disarmed").equals("Desarmado"), "alarm state in PT");
         check(Lang.EN.state("disarmed", "Disarmed").equals("Disarmed"), "alarm state in EN keeps HA's words");
         check(Lang.PT.state("weird", "Weird").equals("Weird"), "unknown state keeps HA's words");

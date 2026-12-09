@@ -36,7 +36,7 @@ final class Lang {
     String today() { return pt ? "Hoje" : "Today"; }
     String tomorrow() { return pt ? "Amanhã" : "Tomorrow"; }
     String allDay() { return pt ? "Todo o dia" : "All day"; }
-    String inside(String value) { return pt ? value + " dentro" : value + " inside"; }
+    String inside(String value) { return pt ? value + " no interior" : value + " inside"; }
     String nothingPlanned() { return pt ? "Nada planeado" : "Nothing planned"; }
     /** BCP 47 tag for the night panel's JavaScript dates. */
     String tag() { return pt ? "pt-PT" : locale().toLanguageTag(); }

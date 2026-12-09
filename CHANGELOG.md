@@ -2,6 +2,15 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.9.3] — 2026-12-09
+
+Better Portuguese for the inside temperature.
+
+- **Portuguese:** the inside temperature now reads "20° no interior" instead of "20° dentro", on the day widgets and the night panel.
+- **Tests:** `LangTest` checks the new words; the strip-size test still passes with the longer text.
+
+_Upgrading:_ nothing to change; English setups look the same.
+
 ## [0.9.2] — 2026-12-09
 
 The night panel speaks Portuguese too ([#21](https://github.com/davidteles/ks-glass-info/pull/21)).
