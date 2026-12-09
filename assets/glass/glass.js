@@ -21,7 +21,9 @@
   var live = data.live || {}, events = data.events || [];
   if (opts.variant === 'midnight') document.body.classList.add('midnight');
   if (/^#[0-9a-f]{6}$/i.test(opts.accent || '')) document.documentElement.style.setProperty('--accent', opts.accent);
-  var lang = navigator.language || 'en';
+  var W = {};
+  try { W = JSON.parse(opts.words || '{}'); } catch (e) { W = {}; }
+  var lang = W.lang || navigator.language || 'en';
   var $ = function (id) { return document.getElementById(id); };
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -58,9 +60,9 @@
     if (live.temp === null || live.temp === undefined || live.temp === '') { $('weather').style.display = 'none'; return; }
     $('wx-icon').innerHTML = icon(live.cond);
     $('wx-temp').textContent = Math.round(Number(live.temp)) + (live.unit || '°');
-    $('wx-cond').textContent = COND[live.cond] || String(live.cond || '').replace(/-/g, ' ');
+    $('wx-cond').textContent = W.cond || COND[live.cond] || String(live.cond || '').replace(/-/g, ' ');
     var inside = String(live.inside || '');
-    $('wx-inside').textContent = inside && !/unknown|unavailable/.test(inside) ? inside + ' inside' : '';
+    $('wx-inside').textContent = inside && !/unknown|unavailable/.test(inside) ? inside + ' ' + (W.inside || 'inside') : '';
   }
 
   function when(e) {
@@ -69,14 +71,14 @@
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var day = new Date(start); day.setHours(0, 0, 0, 0);
     var diff = Math.round((day - today) / 86400000);
-    var dayText = diff <= 0 ? 'Today' : diff === 1 ? 'Tomorrow' : start.toLocaleDateString(lang, { weekday: 'short', day: 'numeric' });
-    var timeText = allDay ? 'All day' : start.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: opts.h24 === false });
+    var dayText = diff <= 0 ? (W.today || 'Today') : diff === 1 ? (W.tomorrow || 'Tomorrow') : start.toLocaleDateString(lang, { weekday: 'short', day: 'numeric' });
+    var timeText = allDay ? (W.allDay || 'All day') : start.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: opts.h24 === false });
     return dayText + ' · ' + timeText;
   }
   function eventsList() {
     var ul = $('events');
     ul.textContent = '';
-    if (!events.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Nothing planned'; ul.appendChild(li); return; }
+    if (!events.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = W.nothing || 'Nothing planned'; ul.appendChild(li); return; }
     events.forEach(function (e) {
       var li = document.createElement('li');
       li.className = e.c === 2 ? 'c2' : 'c1';

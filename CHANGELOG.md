@@ -2,6 +2,15 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.9.2] — 2026-12-09
+
+The night panel speaks Portuguese too ([#21](https://github.com/davidteles/ks-glass-info/pull/21)).
+
+- **Night panel (Glass Info screensaver mode):** the weather condition, "inside", Today/Tomorrow/All day, "Nothing planned" and the dates now follow the language entity, like the day widgets. 0.9.1 left them in English.
+- **Tests:** `LangTest` checks the new words; the night panel was previewed in Portuguese in a browser with sample data. The tablet check is recorded in the release notes.
+
+_Upgrading:_ nothing to change; English setups look the same.
+
 ## [0.9.1] — 2026-12-08
 
 0.9.0 would not install: Kiosk Satellite allows at most 50 settings and it had 51.

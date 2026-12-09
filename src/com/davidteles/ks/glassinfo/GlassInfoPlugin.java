@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -426,6 +427,19 @@ public final class GlassInfoPlugin implements KioskPlugin {
         Object accent = settings.get("accent");
         options.put("accent", accent instanceof String && ((String) accent).matches("#[0-9a-fA-F]{6}") ? accent : "#FFB547");
         options.put("h24", !Boolean.FALSE.equals(settings.get("clock24")));
+        // The night panel's own words follow the same language as the day widgets.
+        Lang lang = Lang.pick("Automatic", live.optString("lang"), Locale.getDefault().getLanguage());
+        try {
+            JSONObject words = new JSONObject();
+            words.put("lang", lang.tag());
+            words.put("today", lang.today());
+            words.put("tomorrow", lang.tomorrow());
+            words.put("allDay", lang.allDay());
+            words.put("inside", lang.inside("").trim());
+            words.put("nothing", lang.nothingPlanned());
+            if (lang.pt) words.put("cond", lang.condition(live.optString("cond")));
+            options.put("words", words.toString());
+        } catch (Exception ignored) { }
         JSONObject data = new JSONObject();
         try {
             data.put("live", live);
