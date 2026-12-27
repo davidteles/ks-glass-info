@@ -2,6 +2,20 @@
 
 All notable changes to this project. Versions follow [semantic versioning](https://semver.org/); each entry links to its full release notes on GitHub, which also say how each change was tested.
 
+## [0.9.4] — 2026-12-27
+
+Events follow the clock, and offline chips are left out ([#23](https://github.com/davidteles/ks-glass-info/pull/23)).
+
+- **Night panel after midnight:** "Tomorrow · 09:00" could stay for an event that is today by then. The list now follows the clock.
+- **Finished events** leave by themselves, also while Home Assistant is offline.
+- **An event that began before today** shows when it ends ("Until 11:30") instead of its start time, which looked like tonight's.
+- **Calendars in different time zones** are sorted by the real moment.
+- **Chips:** an offline entity is left out instead of showing "unavailable".
+- **Portuguese:** doors, windows and other binary sensors have their own words, such as "Aberta" and "Fechada", instead of "Ligado".
+- **Tests:** 4 new tests run the Night panel page with a made-up clock, and new Java tests cover the event and chip words. Not yet tried on a tablet.
+
+_Upgrading:_ install the new version in Kiosk Satellite. No settings change.
+
 ## [0.9.3] — 2026-12-09
 
 Better Portuguese for the inside temperature.
@@ -100,6 +114,11 @@ Serious alerts in red.
 - Night: the Glass Info screensaver mode, one glass panel on black, with the stock widgets hidden over it.
 - Live data from Home Assistant (one template subscription; calendars every 10 minutes).
 
+[0.9.4]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.9.4
+[0.9.3]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.9.3
+[0.9.2]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.9.2
+[0.9.1]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.9.1
+[0.9.0]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.9.0
 [0.8.2]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.2
 [0.8.1]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.1
 [0.8.0]: https://github.com/davidteles/ks-glass-info/releases/tag/v0.8.0
