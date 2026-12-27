@@ -27,11 +27,14 @@
   var $ = function (id) { return document.getElementById(id); };
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var minute = -1;
   function tick() {
     var now = new Date(), h = now.getHours();
     if (opts.h24 === false) h = h % 12 || 12;
     $('time').innerHTML = (opts.h24 === false ? h : pad(h)) + '<span class="colon">:</span>' + pad(now.getMinutes());
     var ds = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); $('date').textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
+    // The page is only published again when a value changes, so the list follows the clock itself.
+    if (now.getMinutes() !== minute) { minute = now.getMinutes(); eventsList(); }
     setTimeout(tick, 1000 - now.getMilliseconds() + 5);
   }
 
@@ -65,21 +68,34 @@
     $('wx-inside').textContent = inside && !/unknown|unavailable/.test(inside) ? inside + ' ' + (W.inside || 'inside') : '';
   }
 
-  function when(e) {
-    var allDay = /^\d{4}-\d{2}-\d{2}$/.test(e.s);
-    var start = allDay ? new Date(e.s + 'T00:00:00') : new Date(e.s);
+  // The same rules as Agenda.java (the day cards): change both together.
+  function dateOnly(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function parse(s) { return new Date(dateOnly(s) ? s + 'T00:00:00' : s || ''); }
+  function daysFromToday(date) {
     var today = new Date(); today.setHours(0, 0, 0, 0);
-    var day = new Date(start); day.setHours(0, 0, 0, 0);
-    var diff = Math.round((day - today) / 86400000);
-    var dayText = diff <= 0 ? (W.today || 'Today') : diff === 1 ? (W.tomorrow || 'Tomorrow') : start.toLocaleDateString(lang, { weekday: 'short', day: 'numeric' });
-    var timeText = allDay ? (W.allDay || 'All day') : start.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: opts.h24 === false });
-    return dayText + ' · ' + timeText;
+    var day = new Date(date); day.setHours(0, 0, 0, 0);
+    return Math.round((day - today) / 86400000);
+  }
+  function weekday(date) { return date.toLocaleDateString(lang, { weekday: 'short', day: 'numeric' }); }
+  function time(date) { return date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: opts.h24 === false }); }
+  function over(e) { return parse(e.e) <= new Date(); }   // false when the end can't be read
+  function when(e) {
+    var start = parse(e.s), days = daysFromToday(start), allDay = dateOnly(e.s);
+    if (!allDay && days < 0) {
+      // Already running: its start time would look like a time today.
+      var end = parse(e.e);
+      if (isNaN(end)) return W.today || 'Today';
+      return daysFromToday(end) <= 0 ? (W.until || 'Until') + ' ' + time(end) : (W.untilDay || 'Until') + ' ' + weekday(end) + ' · ' + time(end);
+    }
+    var dayText = days <= 0 ? (W.today || 'Today') : days === 1 ? (W.tomorrow || 'Tomorrow') : weekday(start);
+    return dayText + ' · ' + (allDay ? (W.allDay || 'All day') : time(start));
   }
   function eventsList() {
     var ul = $('events');
     ul.textContent = '';
-    if (!events.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = W.nothing || 'Nothing planned'; ul.appendChild(li); return; }
-    events.forEach(function (e) {
+    var coming = events.filter(function (e) { return !over(e); });
+    if (!coming.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = W.nothing || 'Nothing planned'; ul.appendChild(li); return; }
+    coming.forEach(function (e) {
       var li = document.createElement('li');
       li.className = e.c === 2 ? 'c2' : 'c1';
       var bar = document.createElement('span'); bar.className = 'bar';
@@ -97,5 +113,5 @@
     });
   }
 
-  tick(); weather(); eventsList(); chips();
+  tick(); weather(); chips();
 })();

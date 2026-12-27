@@ -6,7 +6,7 @@
 2. **Empty states:** no events in the next days, no alerts, a chip whose entity is unavailable. Each shows nothing (or a dash) rather than an error, `undefined` or an empty card.
 3. **Taps pass through:** on the Day overlay, a tap wakes the screen or reaches the dashboard as it does without the plugin.
 4. **Home Assistant restarts:** restart Home Assistant while the screensaver shows. Values come back by themselves within a minute; nothing stays frozen.
-5. **The clock:** it keeps time for a few minutes on each mode. The Night panel's clock runs inside the page; the plugin only republishes the panel when the data changes (it compares a fingerprint), so a ticking clock never republishes it.
+5. **The clock:** it keeps time for a few minutes on each mode. The Night panel's clock runs inside the page; the plugin only republishes the panel when the data changes (it compares a fingerprint), so a ticking clock never republishes it. If you can, look at it after midnight: "Tomorrow" becomes "Today".
 6. **Settings:** change a chip and the alert colour; the screensaver picks them up without restarting the app.
 
 Last full run: (none recorded yet)

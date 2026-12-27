@@ -44,7 +44,7 @@ To use only these widgets, turn off the stock **Widgets** and **At a Glance** in
 | Clock | Card size, date on/off, date format, seconds | Any Android date pattern, e.g. `EEE d MMM` |
 | Weather | Card size, icon, condition, inside temperature, icon colour | Each line on or off |
 | Events | Card size and width | Colours are set per calendar in the Calendars list |
-| Chips | A list of up to 8 entities, each with a name and an icon; size; alert colour | Numbers rounded with their unit, other states translated. A name like `Alarm\|Alarme` shows the English or Portuguese part to match the language |
+| Chips | A list of up to 8 entities, each with a name and an icon; size; alert colour | Numbers rounded with their unit, other states translated (a door reads Open / Aberta). While an entity is offline, its chip is left out. A name like `Alarm\|Alarme` shows the English or Portuguese part to match the language |
 | Free text | A list of up to 6 cards: any Home Assistant template, position, card or text only, size | Several lines allowed, e.g. `{{ states('sensor.outside_humidity') }} % humidity` |
 
 ## Remove it
@@ -54,14 +54,14 @@ To use only these widgets, turn off the stock **Widgets** and **At a Glance** in
 
 ## How it works
 - **Live values:** one Home Assistant `render_template` subscription returns all of them at once.
-- **Events:** fetched every 10 minutes.
+- **Events:** fetched every 10 minutes. An event that is over leaves the list by itself, and one that began before today shows when it ends ("Until 11:30").
 - **Day cards:** a native overlay that draws only and never takes touches. It hides over the Glass Info mode itself; during full-screen Now Playing, the clock and weather move beside the cover.
-- **Night panel:** an HTML screensaver renderer. Its clock runs inside the page, so it only republishes when data changes.
+- **Night panel:** an HTML screensaver renderer. Its clock and event list run inside the page, so it only republishes when data changes.
 - **Kiosk Satellite still controls:** when the screensaver starts, brightness, the schedule, waking and pixel shift.
 - **Capabilities:** `screensaver`, `screensaver.mode` (read only, to know which mode shows), `ha`, `host.read` and `overlay`.
 
 ## Build
-Needs JDK 17+ and an Android SDK with platform 35 and build-tools.
+Needs JDK 17+ and an Android SDK with platform 35 and build-tools. The night panel page is tested with Node.js.
 
 ```bash
 python3 tools/test.py

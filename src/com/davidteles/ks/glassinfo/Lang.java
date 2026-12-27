@@ -36,6 +36,8 @@ final class Lang {
     String today() { return pt ? "Hoje" : "Today"; }
     String tomorrow() { return pt ? "Amanhã" : "Tomorrow"; }
     String allDay() { return pt ? "Todo o dia" : "All day"; }
+    String until(String time) { return (pt ? "Até às " : "Until ") + time; }
+    String untilDay(String dayAndTime) { return (pt ? "Até " : "Until ") + dayAndTime; }
     String inside(String value) { return pt ? value + " no interior" : value + " inside"; }
     String nothingPlanned() { return pt ? "Nada planeado" : "Nothing planned"; }
     /** BCP 47 tag for the night panel's JavaScript dates. */
@@ -50,6 +52,8 @@ final class Lang {
     }
 
     private static final Map<String, String> COND_EN = new HashMap<>(), COND_PT = new HashMap<>(), STATE_PT = new HashMap<>();
+    /** Binary sensors by device class: the words for on and off, where "Ligado" and "Desligado" would be wrong. */
+    private static final Map<String, String[]> SENSOR_PT = new HashMap<>();
     static {
         COND_EN.put("partlycloudy", "Partly cloudy"); COND_EN.put("clear-night", "Clear"); COND_EN.put("lightning-rainy", "Thunderstorm");
         COND_EN.put("snowy-rainy", "Sleet"); COND_EN.put("windy-variant", "Windy");
@@ -66,6 +70,16 @@ final class Lang {
             {"armed_custom_bypass", "Armado"}, {"arming", "A armar"}, {"disarming", "A desarmar"}, {"pending", "Pendente"},
             {"triggered", "Disparado"}, {"charging", "A carregar"}, {"docked", "Na base"}, {"cleaning", "A limpar"}};
         for (String[] p : st) STATE_PT.put(p[0], p[1]);
+        String[][] sensors = {
+            {"door", "Aberta", "Fechada"}, {"garage_door", "Aberta", "Fechada"}, {"window", "Aberta", "Fechada"}, {"opening", "Aberta", "Fechada"},
+            {"lock", "Destrancada", "Trancada"}, {"motion", "Detetado", "Limpo"}, {"occupancy", "Detetado", "Limpo"}, {"sound", "Detetado", "Limpo"},
+            {"vibration", "Detetado", "Limpo"}, {"smoke", "Detetado", "Limpo"}, {"gas", "Detetado", "Limpo"}, {"carbon_monoxide", "Detetado", "Limpo"},
+            {"tamper", "Adulteração detetada", "Limpo"}, {"glass_break", "Quebra de vidro detetada", "Limpo"}, {"presence", "Em casa", "Fora"},
+            {"moving", "Em movimento", "Parado"}, {"running", "Em execução", "Parado"}, {"moisture", "Húmido", "Seco"}, {"cold", "Frio", "Normal"},
+            {"heat", "Quente", "Normal"}, {"light", "Luz detetada", "Sem luz"}, {"battery", "Baixa", "Normal"},
+            {"battery_charging", "A carregar", "Não está a carregar"}, {"problem", "Problema", "OK"}, {"safety", "Inseguro", "Seguro"},
+            {"update", "Atualização disponível", "Atualizado"}};
+        for (String[] p : sensors) SENSOR_PT.put(p[0], new String[] {p[1], p[2]});
     }
 
     /** A weather entity state as words. */
@@ -76,9 +90,16 @@ final class Lang {
         return Character.toUpperCase(cond.charAt(0)) + cond.substring(1).replace('-', ' ').replace('_', ' ');
     }
 
-    /** A chip value: raw = the entity state, translated = Home Assistant's own words (its server language). */
-    String state(String raw, String translated) {
-        if (pt && raw != null && STATE_PT.containsKey(raw)) return STATE_PT.get(raw);
+    /**
+     * A chip value: raw = the entity state, translated = Home Assistant's own words (its server language),
+     * deviceClass = what a binary sensor watches. Empty while the entity is offline: the chip is left out.
+     */
+    String state(String raw, String translated, String deviceClass) {
+        if ("unavailable".equals(raw) || "unknown".equals(raw)) return "";
+        String[] sensor = SENSOR_PT.get(deviceClass);
+        if (pt && sensor != null && "on".equals(raw)) return sensor[0];
+        if (pt && sensor != null && "off".equals(raw)) return sensor[1];
+        if (pt && STATE_PT.containsKey(raw)) return STATE_PT.get(raw);
         return translated == null ? "" : translated;
     }
 }

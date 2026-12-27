@@ -284,7 +284,7 @@ public final class GlassInfoPlugin implements KioskPlugin {
             first = false;
             t.append("['").append(name).append("', ((states('").append(e).append("') | float(0) | round(0) | int) ~ (' ' ~ state_attr('")
              .append(e).append("','unit_of_measurement') if state_attr('").append(e).append("','unit_of_measurement') else '')) if states('")
-             .append(e).append("') | is_number else state_translated('").append(e).append("'), '").append(icon).append("', states('").append(e).append("')]");
+             .append(e).append("') | is_number else state_translated('").append(e).append("'), '").append(icon).append("', states('").append(e).append("'), state_attr('").append(e).append("','device_class') or '']");
         }
         t.append("]");
         t.append("} | to_json }}");
@@ -410,7 +410,7 @@ public final class GlassInfoPlugin implements KioskPlugin {
         } catch (Exception error) {
             if (host != null) host.log("Glass Info: could not read events " + error.getMessage());
         }
-        Collections.sort(all, (a, b) -> a.optString("s").compareTo(b.optString("s")));
+        Collections.sort(all, (a, b) -> Agenda.byStart(a.optString("s"), b.optString("s")));
         JSONArray out = new JSONArray();
         int max = number("maxEvents", 4, 1, 6);
         for (int i = 0; i < all.size() && i < max; i++) out.put(all.get(i));
@@ -435,6 +435,8 @@ public final class GlassInfoPlugin implements KioskPlugin {
             words.put("today", lang.today());
             words.put("tomorrow", lang.tomorrow());
             words.put("allDay", lang.allDay());
+            words.put("until", lang.until("").trim());
+            words.put("untilDay", lang.untilDay("").trim());
             words.put("inside", lang.inside("").trim());
             words.put("nothing", lang.nothingPlanned());
             if (lang.pt) words.put("cond", lang.condition(live.optString("cond")));
