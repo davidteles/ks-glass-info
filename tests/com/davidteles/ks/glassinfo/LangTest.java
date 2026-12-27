@@ -28,9 +28,18 @@ public final class LangTest {
         check(Lang.PT.nothingPlanned().equals("Nada planeado") && Lang.EN.nothingPlanned().equals("Nothing planned"), "empty agenda words");
         check(Lang.PT.tag().equals("pt-PT"), "night panel date language in PT");
         check(Lang.PT.inside("").trim().equals("no interior") && Lang.EN.inside("").trim().equals("inside"), "night panel inside word");
-        check(Lang.PT.state("disarmed", "Disarmed").equals("Desarmado"), "alarm state in PT");
-        check(Lang.EN.state("disarmed", "Disarmed").equals("Disarmed"), "alarm state in EN keeps HA's words");
-        check(Lang.PT.state("weird", "Weird").equals("Weird"), "unknown state keeps HA's words");
+        check(Lang.PT.state("disarmed", "Disarmed", "").equals("Desarmado"), "alarm state in PT");
+        check(Lang.EN.state("disarmed", "Disarmed", "").equals("Disarmed"), "alarm state in EN keeps HA's words");
+        check(Lang.PT.state("weird", "Weird", "").equals("Weird"), "unknown state keeps HA's words");
+        check(Lang.PT.state("on", "On", "").equals("Ligado") && Lang.PT.state("off", "Off", "outlet").equals("Desligado"), "a light or a plug in PT");
+        // A binary sensor is on or off, but nobody says a door is on.
+        check(Lang.PT.state("on", "Open", "door").equals("Aberta") && Lang.PT.state("off", "Closed", "window").equals("Fechada"), "doors and windows in PT");
+        check(Lang.PT.state("off", "Clear", "motion").equals("Limpo"), "motion in PT");
+        check(Lang.PT.state("open", "Open", "garage").equals("Aberto"), "a cover keeps its own words");
+        check(Lang.EN.state("on", "Open", "door").equals("Open"), "door in EN keeps HA's words");
+        // Offline: no words, so the chip is left out instead of showing "unavailable".
+        for (Lang l : new Lang[] {Lang.EN, Lang.PT}) for (String raw : new String[] {"unavailable", "unknown"})
+            check(l.state(raw, raw, "door").isEmpty(), "offline chip: " + raw);
 
         // Chip names: "English|Português".
         check(Lang.PT.name("Alarm|Alarme").equals("Alarme"), "PT chip name");

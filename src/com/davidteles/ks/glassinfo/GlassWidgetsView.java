@@ -13,7 +13,6 @@ import android.text.TextUtils;
 import android.view.View;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -190,23 +189,22 @@ final class GlassWidgetsView extends View {
             weather.w = pad * 2 + icon + iconGap + Math.max(t1, t2); weather.h = pad * 2 + dp(42) + (lines == 0 ? dp(4) : dp(4 + 20 * lines));
         }
         Box events = null;
-        final JSONArray ev = s.events;
-        if (s.on("showEvents") && ev != null && ev.length() > 0) {
+        final List<JSONObject> ev = coming(s.events, (int) s.num("maxEvents", 4, 1, 6));
+        if (s.on("showEvents") && !ev.isEmpty()) {
             final float kk = base * s.num("eventsScale", 100, 50, 250) / 100f; k = kk;
-            final int n = Math.min(ev.length(), (int) s.num("maxEvents", 4, 1, 6));
+            final int n = ev.size();
             final float row = dp(48);
             events = new Box() { void draw(float l, float top) {
                 k = kk;
                 card(l, top, l + w, top + h);
                 for (int i = 0; i < n; i++) {
-                    JSONObject e = ev.optJSONObject(i);
-                    if (e == null) continue;
+                    JSONObject e = ev.get(i);
                     float y = top + pad + i * row;
                     fill.setColor(calColors[Math.max(0, Math.min(3, e.optInt("c", 0)))]);
                     rect.set(l + pad, y + dp(2), l + pad + dp(4), y + row - dp(12));
                     canvas.drawRoundRect(rect, dp(2), dp(2), fill);
                     float tx = l + pad + dp(14), avail = w - pad * 2 - dp(14);
-                    font(13, 400, MUTED); canvas.drawText(when(e.optString("s"), s.h24, L), tx, y + dp(13), text);
+                    font(13, 400, MUTED); canvas.drawText(when(e, s.h24, L), tx, y + dp(13), text);
                     font(17, 400, INK);
                     canvas.drawText(TextUtils.ellipsize(e.optString("m"), text, avail, TextUtils.TruncateAt.END).toString(), tx, y + dp(34), text);
                 }
@@ -255,7 +253,9 @@ final class GlassWidgetsView extends View {
         JSONArray g = live.optJSONArray("g");
         if (g != null) for (int i = 0; i < g.length(); i++) {
             JSONArray item = g.optJSONArray(i);
-            if (item != null && item.length() >= 2) chips.add(new String[] {L.name(item.optString(0)), L.state(item.optString(3, ""), item.optString(1)), item.optString(2, "")});
+            if (item == null || item.length() < 2) continue;
+            String value = chipValue(item, L);
+            if (!value.isEmpty()) chips.add(new String[] {L.name(item.optString(0)), value, item.optString(2, "")});
         }
         k = base * s.num("chipsScale", 100, 50, 250) / 100f;
         alertTint = color(s, "alertColor", Color.rgb(70, 48, 12));
@@ -470,30 +470,27 @@ final class GlassWidgetsView extends View {
         if (g != null) for (int i = 0; i < g.length(); i++) {
             JSONArray item = g.optJSONArray(i);
             if (item == null || item.length() < 2) continue;
-            String value = L.state(item.optString(3, ""), item.optString(1));
-            if (!inside.isEmpty() && inside.equals(value)) continue;          // already in the weather card
-            if (value.isEmpty() || value.equals("unknown") || value.equals("unavailable")) continue;
+            String value = chipValue(item, L);
+            if (value.isEmpty() || inside.equals(value)) continue;            // offline, or already in the weather card
             if (ry + pillH > bottomLimit) break;
             pill(rightL, ry, colW, pillH, item.optString(2, ""), L.name(item.optString(0)), value, false, true);
             ry += pillH + gap;
         }
-        JSONArray ev = s.events;
-        if (ev != null && ev.length() > 0) {
+        List<JSONObject> ev = coming(s.events, 3);
+        if (!ev.isEmpty()) {
             int[] cols = calColors(s);
             float row = dp(46), et = ry + dp(4);
-            int n = Math.min(ev.length(), (int) Math.floor((bottomLimit - et - pad * 2 + dp(8)) / row));
-            n = Math.min(n, 3);
+            int n = Math.min(ev.size(), (int) Math.floor((bottomLimit - et - pad * 2 + dp(8)) / row));
             if (n > 0) {
                 card(rightL, et, rightL + colW, et + pad * 2 + n * row - dp(8));
                 for (int i = 0; i < n; i++) {
-                    JSONObject e = ev.optJSONObject(i);
-                    if (e == null) continue;
+                    JSONObject e = ev.get(i);
                     float ey = et + pad + i * row;
                     fill.setColor(cols[Math.max(0, Math.min(3, e.optInt("c", 0)))]);
                     rect.set(rightL + pad, ey + dp(2), rightL + pad + dp(4), ey + row - dp(12));
                     c.drawRoundRect(rect, dp(2), dp(2), fill);
                     float tx = rightL + pad + dp(14), avail = colW - pad * 2 - dp(14);
-                    font(13, 400, MUTED); c.drawText(when(e.optString("s"), s.h24, L), tx, ey + dp(13), text);
+                    font(13, 400, MUTED); c.drawText(when(e, s.h24, L), tx, ey + dp(13), text);
                     font(16, 400, INK);
                     c.drawText(TextUtils.ellipsize(e.optString("m"), text, avail, TextUtils.TruncateAt.END).toString(), tx, ey + dp(33), text);
                 }
@@ -535,30 +532,23 @@ final class GlassWidgetsView extends View {
         return Lang.pick("Automatic", live.optString("lang"), Locale.getDefault().getLanguage());
     }
 
-    static String condition(String cond) { return Lang.EN.condition(cond); }
-
-    static String when(String start, boolean h24) { return when(start, h24, Lang.EN); }
-
-    static String when(String start, boolean h24, Lang lang) {
-        try {
-            boolean allDay = start.length() == 10;
-            Date d = allDay ? new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(start)
-                    : new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(start);
-            Calendar today = Calendar.getInstance();
-            Calendar day = Calendar.getInstance();
-            day.setTime(d);
-            int diff = (int) Math.round((strip(day) - strip(today)) / 86400000.0);
-            String dayText = diff <= 0 ? lang.today() : diff == 1 ? lang.tomorrow() : new SimpleDateFormat("EEE d", lang.locale()).format(d);
-            String timeText = allDay ? lang.allDay() : new SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", lang.locale()).format(d);
-            return dayText + " · " + timeText;
-        } catch (Exception error) {
-            return start;
+    /** The first events that aren't over yet. */
+    private static List<JSONObject> coming(JSONArray events, int max) {
+        List<JSONObject> out = new ArrayList<>();
+        long now = System.currentTimeMillis();
+        for (int i = 0; events != null && i < events.length() && out.size() < max; i++) {
+            JSONObject e = events.optJSONObject(i);
+            if (e != null && !Agenda.over(e.optString("e"), now)) out.add(e);
         }
+        return out;
     }
 
-    private static long strip(Calendar c) {
-        Calendar x = (Calendar) c.clone();
-        x.set(Calendar.HOUR_OF_DAY, 0); x.set(Calendar.MINUTE, 0); x.set(Calendar.SECOND, 0); x.set(Calendar.MILLISECOND, 0);
-        return x.getTimeInMillis();
+    private static String when(JSONObject event, boolean h24, Lang lang) {
+        return Agenda.when(event.optString("s"), event.optString("e"), h24, lang, System.currentTimeMillis());
+    }
+
+    /** A chip's value in words, empty while its entity is offline. item = [name, words, icon, state, device class]. */
+    private static String chipValue(JSONArray item, Lang lang) {
+        return lang.state(item.optString(3, ""), item.optString(1), item.optString(4, ""));
     }
 }
